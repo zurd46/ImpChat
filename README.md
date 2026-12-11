@@ -28,6 +28,7 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Agenten** | No-Code-Agent-Builder, Subagenten und Agenten-Graphen, Hintergrund-Aufgaben, Skills (`SKILL.md`), Memory, Rückfragen und Tool-Freigaben, Agenten, die Agenten bauen. |
 | **Automatisierung** | Geplante Agenten-Läufe (stündlich, täglich, werktags, wöchentlich oder Cron), Projekte, Agent-Events. |
 | **Werkzeuge (MCP)** | Workspace-Ordner (Dateien lesen/schreiben), Browser-Steuerung (Playwright), Sequential Thinking, Zeit, GitHub, Microsoft 365, Google Workspace – plus beliebige eigene MCP-Server. |
+| **Microsoft Teams** | Optionaler Teams-Bot: freigeschaltete Personen fragen einen IMP-Chat-Agenten im 1:1-Chat. Token-Prüfung, nur eigener Tenant, Standard: niemand freigeschaltet. |
 | **Eigene Daten (RAG)** | Dateien hochladen und mit ihnen chatten; Vektordatenbank (pgvector) und lokale Embeddings über Ollama. SharePoint/OneDrive-Dateiauswahl. |
 | **Websuche** | Selbst gehostetes SearXNG – ohne API-Key, ohne Tracking. |
 | **Microsoft** | Outlook, Kalender, Kontakte, OneDrive, To Do, OneNote über Microsoft Graph – „Verbinden“ klicken, mit Firmen- oder Privatkonto anmelden. Optional Anmeldung mit Entra ID (SSO). |
@@ -77,6 +78,7 @@ mit dem eigenen Konto an. Den Rest übernimmt IMP-Chat, auch das Erneuern der An
 - [Freigabe vor Aktionen](docs/impchat/approvals.md)
 - [Agenten & Automatisierungen](docs/impchat/agents-automations.md)
 - [Sprache: diktieren und vorlesen](docs/impchat/speech.md)
+- [Microsoft Teams](docs/impchat/teams.md)
 - [Microsoft 365](docs/impchat/microsoft.md)
 - [Google Workspace & Google-Login](docs/impchat/google.md)
 - [GitHub](docs/impchat/github.md)

@@ -17,6 +17,8 @@
     "impchat:up": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml up -d --build",
     "impchat:down": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml down",
     "impchat:logs": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml logs -f api",
+    "impchat:teams": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml -f docker-compose.impchat-teams.yml up -d --build",
+    "impchat:teams-app": "node scripts/impchat/teams-app.mjs",
     "impchat:sync-upstream": "git fetch upstream main && git merge upstream/main",
     "prepare": "node -e \"import('husky').then((h) => h.default()).catch(() => {})\"",
     "update": "node config/update.js",
