@@ -30,8 +30,8 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Werkzeuge (MCP)** | Workspace-Ordner (Dateien lesen/schreiben), Browser-Steuerung (Playwright), Sequential Thinking, Zeit, GitHub, Microsoft 365, Google Workspace – plus beliebige eigene MCP-Server. |
 | **Eigene Daten (RAG)** | Dateien hochladen und mit ihnen chatten; Vektordatenbank (pgvector) und lokale Embeddings über Ollama. SharePoint/OneDrive-Dateiauswahl. |
 | **Websuche** | Selbst gehostetes SearXNG – ohne API-Key, ohne Tracking. |
-| **Microsoft** | Anmeldung mit Entra ID (SSO), Outlook, Kalender, OneDrive, SharePoint, Teams, To Do über Microsoft Graph – im Namen des angemeldeten Nutzers. |
-| **Google** | Anmeldung mit Google, Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms, Tasks – pro Nutzer verbunden. |
+| **Microsoft** | Outlook, Kalender, Kontakte, OneDrive, To Do, OneNote über Microsoft Graph – „Verbinden“ klicken, mit Firmen- oder Privatkonto anmelden. Optional Anmeldung mit Entra ID (SSO). |
+| **Google** | Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms, Tasks – „Verbinden“ klicken, mit dem Google-Konto anmelden. Optional Anmeldung mit Google. |
 | **Oberfläche** | Artifacts (React/HTML/Mermaid), Code-Interpreter (optionaler Zusatzdienst), Bilder, Sprache (diktieren, vorlesen, Gesprächsmodus – lokal mit Whisper und Piper), geteilte Links, Mehrbenutzer mit Rollen, Admin-Panel, Deutsch und viele weitere Sprachen. |
 
 ## Schnellstart (Docker)
@@ -60,11 +60,16 @@ dann hinterlegt jeder Nutzer seinen eigenen Key in der Oberfläche.
 
 Weitere Befehle: `npm run impchat:logs`, `npm run impchat:down`.
 
-Microsoft 365 und Google Workspace zusätzlich starten (nach der Einrichtung laut Anleitung):
+### Microsoft 365, Google Workspace und GitHub verbinden
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.impchat.yml --profile microsoft --profile google up -d --build
+npm run impchat:connect      # einmalig: führt durch die App-Registrierung, schreibt .env, schaltet die Dienste ein
+npm run impchat:up
 ```
+
+Bei Microsoft legt der Assistent die App mit der Azure CLI (`az`) selbst an. Bei Google und GitHub zeigt er die
+Links und fertigen Werte zum Einfügen an. Danach klickt jede Person im Chat einmal auf **Verbinden** und meldet sich
+mit dem eigenen Konto an. Den Rest übernimmt IMP-Chat, auch das Erneuern der Anmeldung.
 
 ## Dokumentation
 
@@ -72,8 +77,9 @@ docker compose -f docker-compose.yml -f docker-compose.impchat.yml --profile mic
 - [Freigabe vor Aktionen](docs/impchat/approvals.md)
 - [Agenten & Automatisierungen](docs/impchat/agents-automations.md)
 - [Sprache: diktieren und vorlesen](docs/impchat/speech.md)
-- [Microsoft 365 & Entra ID](docs/impchat/microsoft.md)
+- [Microsoft 365](docs/impchat/microsoft.md)
 - [Google Workspace & Google-Login](docs/impchat/google.md)
+- [GitHub](docs/impchat/github.md)
 - [Sicherheit & Betrieb](docs/impchat/security.md)
 - [Fork pflegen: Updates von LibreChat übernehmen](docs/impchat/upstream.md)
 - Alle Konfigurationsoptionen: [`librechat.example.yaml`](librechat.example.yaml) und die [LibreChat-Dokumentation](https://www.librechat.ai/docs)

@@ -15,8 +15,9 @@
 - **MCP-Server**: Nutzer dürfen die konfigurierten Server verwenden, aber keine eigenen anlegen
   (`interface.mcpServers.create: false`). Versionen sind festgelegt (z. B. `server-filesystem@2.4.3`), damit kein
   ungeprüftes Update automatisch läuft.
-- **Persönliche Konten**: Microsoft 365 (On-Behalf-Of) und Google (OAuth pro Nutzer) arbeiten immer mit den Rechten
-  des jeweiligen Nutzers. Es gibt kein gemeinsames Dienstkonto.
+- **Persönliche Konten**: Microsoft 365, Google und GitHub (OAuth pro Nutzer, Token verschlüsselt gespeichert)
+  arbeiten immer mit den Rechten des jeweiligen Nutzers. Es gibt kein gemeinsames Dienstkonto, und die
+  MCP-Container halten keine Nutzer-Zugangsdaten.
 
 ## Für den Produktivbetrieb
 

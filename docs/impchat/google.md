@@ -2,50 +2,50 @@
 
 IMP-Chat verbindet sich auf zwei Arten mit Google:
 
-1. **Anmeldung mit Google** (optional).
-2. **Google Workspace für Agenten**: Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms und Tasks, über den MCP-Server
+1. **Google Workspace für Agenten**: Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms und Tasks, über den MCP-Server
    [`workspace-mcp`](https://github.com/taylorwilsdon/google_workspace_mcp). Jeder Nutzer verbindet sein eigenes
    Google-Konto. IMP-Chat speichert das Token verschlüsselt pro Nutzer. Der MCP-Server prüft nur das mitgeschickte
    Token und hält selbst keine Zugangsdaten (`EXTERNAL_OAUTH21_PROVIDER`, `WORKSPACE_MCP_STATELESS_MODE`).
+2. **Anmeldung mit Google** bei IMP-Chat selbst (optional).
 
-## 1. Google-Cloud-Projekt einrichten
+## So einfach geht es
 
-In der [Google Cloud Console](https://console.cloud.google.com):
+**Einmalig, durch den Administrator:**
 
-1. Projekt anlegen oder wählen.
-2. **APIs & Dienste → Bibliothek**: Gmail API, Google Drive API, Google Calendar API, Google Docs API, Google Sheets API,
-   Google Slides API, Google Forms API und Google Tasks API aktivieren.
-3. **OAuth-Zustimmungsbildschirm**: Typ *Intern* (Google-Workspace-Organisation) oder *Extern*. Bei *Extern* die
-   eigenen Konten als Testnutzer eintragen, bis die App verifiziert ist.
-4. **Anmeldedaten → OAuth-Client-ID → Webanwendung**. Autorisierte Weiterleitungs-URIs:
-   - `<DOMAIN_SERVER>/api/mcp/google-workspace/oauth/callback` (Workspace für Agenten)
-   - `<DOMAIN_SERVER>/oauth/google/callback` (nur für die Anmeldung mit Google)
+```bash
+npm run impchat:connect google
+npm run impchat:up
+```
 
-   Lokal ist `<DOMAIN_SERVER>` = `http://localhost:3080`.
+Google bietet keine Schnittstelle, um OAuth-Clients automatisch anzulegen. Der Assistent zeigt deshalb drei Links mit
+fertigen Werten:
 
-## 2. `.env` ergänzen
+1. **APIs einschalten**: Ein Link schaltet Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms und Tasks auf einmal ein.
+2. **Zustimmungsbildschirm** (*Google Auth Platform → Branding*): App-Name `IMP-Chat`. Zielgruppe *Intern*
+   (Google-Workspace-Firma) oder *Extern*. Bei *Extern* die eigenen Konten als Testnutzer eintragen, bis die App
+   verifiziert ist.
+3. **Client** (*Clients → Client erstellen*): Typ *Webanwendung*, autorisierte Weiterleitungs-URI
+   `<DOMAIN_SERVER>/api/mcp/google-workspace/oauth/callback`, lokal
+   `http://localhost:3080/api/mcp/google-workspace/oauth/callback`.
+
+Client-ID und Clientschlüssel fügst du im Assistenten ein. Er schreibt sie in `.env` (`GOOGLE_WORKSPACE_CLIENT_ID`,
+`GOOGLE_WORKSPACE_CLIENT_SECRET`) und schaltet den Dienst ein (`COMPOSE_PROFILES=google`).
+
+**Danach, durch jede Person:** im Chat im Werkzeug-Menü **Google Workspace** wählen → **Verbinden** → Google-Konto
+auswählen und zustimmen. Danach z. B.: *„Suche in meinem Drive nach dem Angebot für Kunde X und fasse es zusammen.“*
+
+## Anmeldung mit Google (optional)
+
+Damit sich Nutzer bei IMP-Chat selbst mit Google anmelden, im selben Client zusätzlich die Weiterleitungs-URI
+`<DOMAIN_SERVER>/oauth/google/callback` eintragen. Dann in `.env`:
 
 ```env
-# Google Workspace für Agenten
-GOOGLE_WORKSPACE_CLIENT_ID=<Client-ID>.apps.googleusercontent.com
-GOOGLE_WORKSPACE_CLIENT_SECRET=<Clientschlüssel>
-
-# Anmeldung mit Google (optional, kann derselbe Client sein)
 GOOGLE_CLIENT_ID=<Client-ID>.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=<Clientschlüssel>
 ALLOW_SOCIAL_LOGIN=true
 ```
 
-Für die Anmeldung mit Google muss in `impchat.yaml` unter `registration.socialLogins` außerdem `'google'` stehen.
-
-## 3. Starten und verbinden
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.impchat.yml --profile google up -d --build
-```
-
-Im Chat oder beim Agenten den MCP-Server **Google Workspace** wählen → *Verbinden* → Google-Konto auswählen und
-zustimmen. Danach z. B.: *„Suche in meinem Drive nach dem Angebot für Kunde X und fasse es zusammen.“*
+und in `impchat.yaml` unter `registration.socialLogins` den Eintrag `'google'` ergänzen.
 
 ## Hinweise
 
