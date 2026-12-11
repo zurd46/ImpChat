@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="branding/impchat-logo.svg" height="160" alt="IMP-Chat">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/impulsai-logo-invers.svg">
+    <img src="branding/impulsai-logo.svg" height="80" alt="impulsAI">
+  </picture>
 </p>
 
 <h1 align="center">IMP-Chat</h1>
