@@ -6,3 +6,7 @@
 .env.example text eol=lf
 .env.test.example text eol=lf
 /vendor/code/browser-enrollment-protocol.ts text eol=lf
+
+# IMP-Chat keeps its own README when merging LibreChat updates
+# (enable once per clone: git config merge.ours.driver true)
+README.md merge=ours

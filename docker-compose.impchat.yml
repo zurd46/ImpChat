@@ -1,0 +1,140 @@
+# IMP-Chat overlay on top of LibreChat's docker-compose.yml.
+# Start:  docker compose -f docker-compose.yml -f docker-compose.impchat.yml up -d --build
+# (`npm run impchat:up` does the same.)
+#
+# Adds: local image build (IMP-Chat branding), impchat.yaml config, automations (schedules),
+# a shared workspace folder, self-hosted web search (SearXNG) and an isolated browser for agents.
+
+services:
+  api:
+    container_name: ImpChat
+    image: impchat:local
+    build:
+      context: .
+      target: node
+    depends_on:
+      - mongodb
+      - rag_api
+      - searxng
+      - playwright
+    environment:
+      - CONFIG_PATH=/app/impchat.yaml
+      - SCHEDULES_SINGLE_PROCESS=true
+      - SEARXNG_INSTANCE_URL=http://searxng:8080
+      - OLLAMA_OPENAI_URL=${OLLAMA_OPENAI_URL:-http://host.docker.internal:11434/v1/}
+      - LMSTUDIO_BASE_URL=${LMSTUDIO_BASE_URL:-http://host.docker.internal:1234/v1/}
+      - TZ=${TZ:-Europe/Zurich}
+    volumes:
+      - type: bind
+        source: ./impchat.yaml
+        target: /app/impchat.yaml
+        read_only: true
+      - ./workspace:/app/workspace
+    networks:
+      - default
+      - browser
+      - integrations
+
+  # Private metasearch engine for the agents' web search. Not published to the host.
+  searxng:
+    container_name: impchat-searxng
+    image: docker.io/searxng/searxng:2026.12.6-fb4f59582
+    restart: always
+    environment:
+      - SEARXNG_BASE_URL=http://searxng:8080/
+      - SEARXNG_SECRET=${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env (openssl rand -hex 32)}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+
+  # Headless Chromium controlled over MCP. It sits on its own network, so pages it opens
+  # cannot reach MongoDB, Meilisearch or the RAG API. Not published to the host.
+  playwright:
+    container_name: impchat-browser
+    image: mcr.microsoft.com/playwright/mcp:v0.0.87
+    restart: always
+    init: true
+    entrypoint: node
+    command:
+      - /app/cli.js
+      - --headless
+      - --browser=chromium
+      - --no-sandbox
+      - --isolated
+      - --port=8931
+      - --host=0.0.0.0
+      - --allowed-hosts=playwright
+    networks:
+      - browser
+
+  # RAG ("chat with your files"): embeddings run locally through Ollama by default.
+  rag_api:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - EMBEDDINGS_PROVIDER=${EMBEDDINGS_PROVIDER:-ollama}
+      - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-nomic-embed-text}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+
+  # ---- Optional: Microsoft 365 via Microsoft Graph (docker compose ... --profile microsoft) ----
+  ms365:
+    profiles: ["microsoft"]
+    container_name: impchat-ms365
+    image: docker.io/library/node:24.24.0-alpine
+    restart: always
+    user: node
+    working_dir: /home/node
+    command:
+      - npx
+      - -y
+      - "@softeria/ms-365-mcp-server@0.204.1"
+      - --http=0.0.0.0:3000
+      - --obo
+      - --org-mode
+    environment:
+      - MS365_MCP_CLIENT_ID=${OPENID_CLIENT_ID}
+      - MS365_MCP_CLIENT_SECRET=${OPENID_CLIENT_SECRET}
+      - MS365_MCP_TENANT_ID=${MS365_TENANT_ID}
+      - MS365_MCP_OBO_ALLOWED_TENANTS=${MS365_TENANT_ID}
+      - MS365_MCP_DEFAULT_TIMEZONE=${TZ:-Europe/Zurich}
+    networks:
+      - integrations
+
+  # ---- Optional: Google Workspace (docker compose ... --profile google) ----
+  google-workspace:
+    profiles: ["google"]
+    container_name: impchat-google
+    image: ghcr.io/astral-sh/uv:0.9.5-python3.12-bookworm-slim
+    restart: always
+    user: "65534:65534"
+    command:
+      - uvx
+      - workspace-mcp==2.10.0
+      - --transport
+      - streamable-http
+      - --tool-tier
+      - extended
+    environment:
+      - PORT=8000
+      - WORKSPACE_MCP_HOST=0.0.0.0
+      - WORKSPACE_MCP_BASE_URI=http://google-workspace
+      - MCP_ENABLE_OAUTH21=true
+      - EXTERNAL_OAUTH21_PROVIDER=true
+      - WORKSPACE_MCP_STATELESS_MODE=true
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_WORKSPACE_CLIENT_ID}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_WORKSPACE_CLIENT_SECRET}
+      - UV_CACHE_DIR=/tmp/uv-cache
+      - HOME=/tmp
+    networks:
+      - integrations
+
+# browser:      the Playwright browser only (internet access, no access to internal services)
+# integrations: Microsoft 365 / Google Workspace MCP servers (internet access, no access to the databases)
+networks:
+  browser:
+  integrations:

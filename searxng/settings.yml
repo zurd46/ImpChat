@@ -1,0 +1,19 @@
+# SearXNG settings for IMP-Chat. Only the differences from SearXNG's defaults.
+use_default_settings: true
+
+general:
+  instance_name: "IMP-Chat Search"
+
+server:
+  # secret_key is set through the SEARXNG_SECRET environment variable.
+  limiter: false
+  image_proxy: false
+  public_instance: false
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  # IMP-Chat queries SearXNG through its JSON API.
+  formats:
+    - html
+    - json
