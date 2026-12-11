@@ -5,8 +5,9 @@
 - **Secrets** erzeugt `npm run impchat:setup` lokal und zufällig (`crypto.randomBytes`). `.env` wird mit den Rechten
   `0600` angelegt und ist in `.gitignore`. Nie committen.
 - **Interne Dienste** (MongoDB, Meilisearch, RAG-API, SearXNG, Browser, Sprachdienst, Microsoft-/Google-MCP) sind nicht nach außen
-  veröffentlicht. Veröffentlicht ist nur IMP-Chat selbst (Port `PORT`, Standard 3080) und das Admin-Panel
-  (`ADMIN_PANEL_PORT`, Standard 3000).
+  veröffentlicht. Veröffentlicht ist nur IMP-Chat selbst (Port `PORT`, Standard 3080), das Admin-Panel
+  (`ADMIN_PANEL_PORT`, Standard 3000) und die Live-Ansicht des Bot-Computers (`COMPUTER_VIEW_PORT`, Standard 6080,
+  nur auf `127.0.0.1`, siehe [Bot-Computer](computer.md)).
 - **Browser-Isolation**: Der Playwright-Browser hängt nur im Netzwerk `browser`. Von Agenten geöffnete Webseiten
   erreichen weder die Datenbank noch die RAG-API. Der Sprachdienst hängt nur im Netzwerk `speech` und verlangt
   `SPEECH_API_KEY`.
