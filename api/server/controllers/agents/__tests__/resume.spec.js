@@ -85,6 +85,7 @@ const mockGetAgentCheckpointer = jest.fn();
 const mockCheckpointGetTuple = jest.fn();
 
 const mockSaveMessage = jest.fn();
+const mockRecordAuditEntry = jest.fn();
 const mockGetConvo = jest.fn();
 const mockGetChatProject = jest.fn();
 const mockGetMessages = jest.fn();
@@ -187,6 +188,7 @@ jest.mock('~/models', () => ({
   stampConvoLastResponse: (...args) => mockStampConvoLastResponse(...args),
   addConvoToolApprovalAllows: (...args) => mockAddConvoToolApprovalAllows(...args),
   setConvoCodeApprovalMode: (...args) => mockSetConvoCodeApprovalMode(...args),
+  recordAuditEntry: (...args) => mockRecordAuditEntry(...args),
 }));
 
 jest.mock('~/server/services/Endpoints/agents/eventChildLease', () => ({
@@ -3921,6 +3923,55 @@ describe('ResumeAgentController (POST /agents/chat/resume)', () => {
       await flush();
       expect(res.status).toBe(200);
       expect(client.resumeCompletion).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('tool call audit', () => {
+    beforeEach(() => {
+      mockRecordAuditEntry.mockResolvedValue(null);
+      requestConfigOverrides = { config: { audit: { toolCalls: true } } };
+    });
+
+    it('records the decision once the approval is consumed', async () => {
+      mockGenerationJobManager.getJob.mockResolvedValue(makeToolApprovalJob());
+
+      const res = await post(approveBody());
+      expect(res.status).toBe(200);
+      await settled;
+      await flush();
+
+      expect(mockRecordAuditEntry).toHaveBeenCalledTimes(1);
+      expect(mockRecordAuditEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'approval.decided',
+          outcome: 'success',
+          actor: expect.objectContaining({ type: 'user', id: USER_ID }),
+          metadata: expect.objectContaining({ decision: 'approve', toolUseId: 'tc1' }),
+          tenantId: TENANT_ID,
+        }),
+      );
+    });
+
+    it('records nothing when the approval was already consumed', async () => {
+      mockGenerationJobManager.getJob.mockResolvedValue(makeToolApprovalJob());
+      mockGenerationJobManager.approvals.resolve.mockResolvedValue(false);
+
+      const res = await post(approveBody());
+
+      expect(res.status).toBe(409);
+      expect(mockRecordAuditEntry).not.toHaveBeenCalled();
+    });
+
+    it('records nothing while tool auditing is off', async () => {
+      requestConfigOverrides = {};
+      mockGenerationJobManager.getJob.mockResolvedValue(makeToolApprovalJob());
+
+      const res = await post(approveBody());
+      expect(res.status).toBe(200);
+      await settled;
+      await flush();
+
+      expect(mockRecordAuditEntry).not.toHaveBeenCalled();
     });
   });
 

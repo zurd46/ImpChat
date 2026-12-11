@@ -1337,6 +1337,16 @@ export const AUDIT_ACTIONS = [
   'event_source.rotated',
   'event_source.retired',
   'event_source.removed',
+  /**
+   * One agent tool call (`audit.toolCalls`): ran, failed, or was refused by policy before it
+   * ran; target `{ type: 'tool', id: name, name }`. Records names and ids only, never the
+   * arguments or the result.
+   */
+  'tool_call.executed',
+  'tool_call.failed',
+  'tool_call.denied',
+  /** A person's decision on a paused tool call (approve, reject, edit, respond). */
+  'approval.decided',
   /** Reads of the audit log itself and retention purges. */
   'audit.read',
   'audit.exported',
@@ -1392,6 +1402,10 @@ export const AUDIT_ACTION_CATEGORY: Record<AuditAction, AuditCategory> = {
   'event_source.rotated': 'credential',
   'event_source.retired': 'credential',
   'event_source.removed': 'credential',
+  'tool_call.executed': 'tool_call',
+  'tool_call.failed': 'tool_call',
+  'tool_call.denied': 'tool_call',
+  'approval.decided': 'approval',
   'audit.read': 'audit',
   'audit.exported': 'audit',
   'audit.purged': 'audit',

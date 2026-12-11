@@ -237,6 +237,12 @@ endpoints:
     - 'ollama:11434'
 
 # Web search: self-hosted SearXNG (no API key, no tracking) + Keenable scraper (keyless).
+# Audit trail: every tool call of an agent (executed, failed, refused) and every approval
+# decision is recorded with person, tool, agent and conversation, never with arguments or
+# results. The log is tamper-evident (hash chain). See docs/impchat/governance.md.
+audit:
+  toolCalls: true
+
 webSearch:
   searchProvider: searxng
   searxngInstanceUrl: '${SEARXNG_INSTANCE_URL}'

@@ -5992,7 +5992,14 @@ export const configSchema = z.object({
       ),
     })
     .default(defaultTwoFactorLifetimes),
-  audit: z.object({ failClosed: z.boolean().optional() }).optional(),
+  audit: z
+    .object({
+      failClosed: z.boolean().optional(),
+      /** Records every agent tool call and approval decision (names and ids, never
+       *  arguments or results). Off by default. */
+      toolCalls: z.boolean().optional(),
+    })
+    .optional(),
   permissions: z
     .object({
       maxWriteAttempts: permissionWriteAttemptsSchema,
