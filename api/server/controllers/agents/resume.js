@@ -19,6 +19,7 @@ const {
   GenerationJobManager,
   isPendingActionStale,
   resolveToolApprovalResume,
+  auditApprovalResume,
   recordToolApprovalAllows,
   resolveAgentBuilderAllowAlwaysPolicy,
   resolveRequestTenantId,
@@ -116,6 +117,7 @@ const {
   stampConvoLastResponse,
   setConvoCodeApprovalMode,
   stampForcedRetention,
+  recordAuditEntry,
 } = require('~/models');
 const {
   acquireEventChildGenerationLease,
@@ -1734,6 +1736,15 @@ const ResumeAgentController = async (req, res, next, initializeClient, addTitle)
         generationProtocolVersion,
       );
     }
+    auditApprovalResume({
+      record: recordAuditEntry,
+      config: req.config?.config,
+      user: req.user,
+      payload: pendingAction.payload,
+      decisions: req.body?.decisions,
+      conversationId,
+      agentId: job.metadata?.agent_id,
+    });
     let client = null;
     /** Re-pause progress failures use the action/epoch-scoped terminal CAS. The
      * generic resume catch must not subsequently call completeJob, because the

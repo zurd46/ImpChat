@@ -1163,6 +1163,7 @@ const executeResponse = async (envelope, { req, res }) => {
         const userMCPAuthMap = mergedMCPAuthMap;
 
         const run = await createRun({
+          recordAuditEntry: db.recordAuditEntry,
           sdkModelHost: req?.app?.locals?.sdkModelHost,
           ...(await responseRuntime.graphOptions(runAgents)),
           agents: runAgents,
@@ -1410,6 +1411,7 @@ const executeResponse = async (envelope, { req, res }) => {
         const userMCPAuthMap = mergedMCPAuthMap;
 
         const run = await createRun({
+          recordAuditEntry: db.recordAuditEntry,
           sdkModelHost: req?.app?.locals?.sdkModelHost,
           ...(await responseRuntime.graphOptions(runAgents)),
           agents: runAgents,

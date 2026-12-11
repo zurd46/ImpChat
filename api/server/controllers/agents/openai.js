@@ -1043,6 +1043,7 @@ const executeOpenAIChatCompletion = async (envelope, { req, res }) => {
       const initialSessions = buildInitialToolSessions({ agents: runAgents });
 
       const run = await createRun({
+        recordAuditEntry: db.recordAuditEntry,
         ...projection.runOptions,
         sdkModelHost: req?.app?.locals?.sdkModelHost,
         agents: runAgents,
