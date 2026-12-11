@@ -1,0 +1,261 @@
+# IMP-Chat configuration (LibreChat config format)
+# Reference of every option: librechat.example.yaml and https://www.librechat.ai/docs/configuration/librechat_yaml
+# Loaded through CONFIG_PATH=/app/impchat.yaml (see docker-compose.impchat.yml).
+version: 1.3.19
+cache: true
+
+interface:
+  customWelcome: 'Willkommen bei IMP-Chat – womit kann ich helfen?'
+  landingHeading: greeting
+  modelSelect: true
+  parameters: true
+  presets: true
+  bookmarks: true
+  multiConvo: true
+  fileSearch: true
+  fileCitations: true
+  webSearch: true
+  artifactUndocking: true
+  sideChat: true
+  sessionRail: true
+  sessionRailAutoOpen: true
+  mascot: false
+  marketplace:
+    use: true
+  projects:
+    use: true
+    create: true
+  prompts:
+    use: true
+    create: true
+    share: true
+    public: false
+  agents:
+    use: true
+    create: true
+    share: true
+    public: false
+  # Users may use the MCP servers below; adding their own servers stays admin-only.
+  mcpServers:
+    use: true
+    create: false
+    share: false
+    public: false
+    trustCheckbox:
+      label:
+        en: 'I understand and I want to continue'
+        de: 'Ich verstehe und möchte fortfahren'
+      subLabel:
+        en: 'IMP-Chat has not reviewed this MCP server. A malicious server can steal data or trick the model into harmful actions.'
+        de: 'IMP-Chat hat diesen MCP-Server nicht geprüft. Ein bösartiger Server kann Daten stehlen oder das Modell zu schädlichen Aktionen verleiten.'
+  # Automations: agents that run on a schedule (hourly, daily, weekdays, weekly or cron).
+  # Single-process deployments also need SCHEDULES_SINGLE_PROCESS=true (set in docker-compose.impchat.yml).
+  schedules:
+    use: true
+    create: true
+    maxPerUser: 25
+    minIntervalMinutes: 15
+    autoDisableAfterFailures: 5
+  peoplePicker:
+    users: true
+    groups: true
+    roles: true
+
+registration:
+  socialLogins: []
+
+endpoints:
+  agents:
+    recursionLimit: 50
+    maxRecursionLimit: 200
+    # Everything an agent may do. The last group is opt-in in LibreChat and enabled here on purpose:
+    # background runs, subagent graphs and the agent builder (agents that create and edit agents).
+    # "execute_code" needs a Code Interpreter (LIBRECHAT_CODE_API_KEY / LIBRECHAT_CODE_BASEURL).
+    capabilities:
+      - deferred_tools
+      - execute_code
+      - file_search
+      - web_search
+      - artifacts
+      - subagents
+      - actions
+      - context
+      - skills
+      - memory
+      - ask_user_question
+      - tools
+      - ocr
+      - run_in_background
+      - subagent_graphs
+      - agent_builder
+    builder:
+      create:
+        fields: ['name', 'description', 'instructions', 'provider', 'model', 'tools']
+      update:
+        fields: ['description', 'instructions', 'tools']
+
+  custom:
+    # Local models via Ollama on the Docker host (OLLAMA_OPENAI_URL, default http://host.docker.internal:11434/v1/).
+    - name: 'Ollama'
+      apiKey: 'ollama'
+      baseURL: '${OLLAMA_OPENAI_URL}'
+      models:
+        default: ['llama3.2']
+        fetch: true
+      titleConvo: true
+      titleModel: 'current_model'
+      modelDisplayLabel: 'Ollama'
+
+    # Local models via LM Studio (OpenAI-compatible server on the host).
+    - name: 'LM Studio'
+      apiKey: 'lmstudio'
+      baseURL: '${LMSTUDIO_BASE_URL}'
+      models:
+        default: ['local-model']
+        fetch: true
+      titleConvo: true
+      titleModel: 'current_model'
+      modelDisplayLabel: 'LM Studio'
+
+    # Hundreds of cloud models behind one key.
+    - name: 'OpenRouter'
+      apiKey: '${OPENROUTER_KEY}'
+      baseURL: 'https://openrouter.ai/api/v1'
+      models:
+        default: ['openrouter/auto']
+        fetch: true
+      titleConvo: true
+      titleModel: 'current_model'
+      dropParams: ['stop']
+      modelDisplayLabel: 'OpenRouter'
+
+    # European provider.
+    - name: 'Mistral'
+      apiKey: '${MISTRAL_API_KEY}'
+      baseURL: 'https://api.mistral.ai/v1'
+      models:
+        default: ['mistral-large-latest', 'mistral-small-latest']
+        fetch: true
+      titleConvo: true
+      titleModel: 'mistral-small-latest'
+      dropParams: ['stop', 'user', 'frequency_penalty', 'presence_penalty']
+      modelDisplayLabel: 'Mistral'
+
+  # Local model servers live on private addresses; allow exactly these host:port pairs.
+  allowedAddresses:
+    - 'host.docker.internal:11434'
+    - 'host.docker.internal:1234'
+    - 'ollama:11434'
+
+# Web search: self-hosted SearXNG (no API key, no tracking) + Keenable scraper (keyless).
+webSearch:
+  searchProvider: searxng
+  searxngInstanceUrl: '${SEARXNG_INSTANCE_URL}'
+  scraperProvider: keenable
+  rerankerType: none
+  allowedAddresses:
+    - 'searxng:8080'
+
+mcpSettings:
+  apps: true
+  allowedAddresses:
+    - 'playwright:8931'
+    - 'ms365:3000'
+    - 'google-workspace:8000'
+
+# MCP servers available to every user and agent.
+mcpServers:
+  # Read/write files in the shared workspace (./workspace on the host) – like a Cowork folder.
+  workspace:
+    title: 'Workspace'
+    description: 'Read, write, search and organise files in the IMP-Chat workspace folder.'
+    type: stdio
+    command: npx
+    args:
+      - -y
+      - '@modelcontextprotocol/server-filesystem@2.4.3'
+      - /app/workspace
+    timeout: 120000
+    chatMenu: true
+
+  # Remote-controlled headless Chromium in its own container and network (cannot reach the database).
+  browser:
+    title: 'Browser'
+    description: 'Open web pages, click, type, fill forms and take screenshots in a headless browser.'
+    type: streamable-http
+    url: 'http://playwright:8931/mcp'
+    timeout: 300000
+    chatMenu: true
+
+  # Structured step-by-step reasoning for long tasks.
+  thinking:
+    title: 'Sequential Thinking'
+    description: 'Break complex problems into revisable steps.'
+    type: stdio
+    command: npx
+    args:
+      - -y
+      - '@modelcontextprotocol/server-sequential-thinking@2.2.1'
+    chatMenu: true
+
+  # Current time and time-zone conversion (useful for scheduled automations).
+  time:
+    title: 'Time'
+    description: 'Current date and time, time-zone conversion.'
+    type: stdio
+    command: uvx
+    args:
+      - 'mcp-server-time==2026.12.5'
+      - '--local-timezone=${TZ}'
+    chatMenu: false
+
+  # GitHub (official remote server). Each user enters their own token in the MCP settings.
+  github:
+    title: 'GitHub'
+    description: 'Issues, pull requests, code search and repositories via the official GitHub MCP server.'
+    type: streamable-http
+    url: 'https://api.githubcopilot.com/mcp/'
+    headers:
+      Authorization: 'Bearer {{GITHUB_PAT}}'
+    customUserVars:
+      GITHUB_PAT:
+        title: 'GitHub Personal Access Token'
+        description: 'Fine-grained token from https://github.com/settings/personal-access-tokens – grant only the repositories and permissions the agent needs.'
+    startup: false
+    chatMenu: true
+
+  # ---- Microsoft 365 (Outlook mail & calendar, OneDrive, SharePoint, Teams, To Do, OneNote) ----
+  # Requires: login with Microsoft Entra ID (OpenID) and OPENID_REUSE_TOKENS=true. LibreChat forwards
+  # the user's own token; the server exchanges it On-Behalf-Of the user for Microsoft Graph, so every
+  # agent sees only what that person may see. Start with: --profile microsoft. Guide: docs/impchat/microsoft.md
+  microsoft365:
+    title: 'Microsoft 365'
+    description: 'Outlook mail and calendar, OneDrive, SharePoint, Teams, To Do and OneNote of the signed-in user.'
+    type: streamable-http
+    url: 'http://ms365:3000/mcp'
+    headers:
+      Authorization: 'Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}'
+    timeout: 120000
+    startup: false
+    chatMenu: true
+
+  # ---- Google Workspace (Gmail, Drive, Calendar, Docs, Sheets, Slides, Forms, Tasks, Chat) ----
+  # Each user connects their own Google account (OAuth). The MCP server only validates the
+  # user's Google token and holds no credentials itself. Start with: --profile google.
+  # Guide: docs/impchat/google.md
+  google-workspace:
+    title: 'Google Workspace'
+    description: 'Gmail, Drive, Calendar, Docs, Sheets, Slides, Forms and Tasks of the connected Google account.'
+    type: streamable-http
+    url: 'http://google-workspace:8000/mcp'
+    requiresOAuth: true
+    oauth:
+      authorization_url: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent'
+      token_url: 'https://oauth2.googleapis.com/token'
+      client_id: '${GOOGLE_WORKSPACE_CLIENT_ID}'
+      client_secret: '${GOOGLE_WORKSPACE_CLIENT_SECRET}'
+      send_resource_parameter: false
+      scope: 'openid email profile https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/presentations https://www.googleapis.com/auth/forms.body https://www.googleapis.com/auth/tasks'
+    timeout: 120000
+    startup: false
+    chatMenu: true
