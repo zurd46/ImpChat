@@ -298,39 +298,48 @@ mcpServers:
       - '--local-timezone=${TZ}'
     chatMenu: false
 
-  # GitHub (official remote server). Each user enters their own token in the MCP settings.
+  # GitHub (official remote server). Each user clicks "Connect" and signs in with GitHub (OAuth).
+  # One-time setup: npm run impchat:connect (registers nothing by itself; guides through the OAuth app).
   github:
     title: 'GitHub'
     description: 'Issues, pull requests, code search and repositories via the official GitHub MCP server.'
     type: streamable-http
     url: 'https://api.githubcopilot.com/mcp/'
-    headers:
-      Authorization: 'Bearer {{GITHUB_PAT}}'
-    customUserVars:
-      GITHUB_PAT:
-        title: 'GitHub Personal Access Token'
-        description: 'Fine-grained token from https://github.com/settings/personal-access-tokens – grant only the repositories and permissions the agent needs.'
+    requiresOAuth: true
+    oauth:
+      authorization_url: 'https://github.com/login/oauth/authorize'
+      token_url: 'https://github.com/login/oauth/access_token'
+      client_id: '${GITHUB_MCP_CLIENT_ID}'
+      client_secret: '${GITHUB_MCP_CLIENT_SECRET}'
+      send_resource_parameter: false
+      scope: 'repo read:org read:user gist notifications'
     startup: false
     chatMenu: true
 
-  # ---- Microsoft 365 (Outlook mail & calendar, OneDrive, SharePoint, Teams, To Do, OneNote) ----
-  # Requires: login with Microsoft Entra ID (OpenID) and OPENID_REUSE_TOKENS=true. LibreChat forwards
-  # the user's own token; the server exchanges it On-Behalf-Of the user for Microsoft Graph, so every
-  # agent sees only what that person may see. Start with: --profile microsoft. Guide: docs/impchat/microsoft.md
+  # ---- Microsoft 365 (Outlook mail & calendar, contacts, OneDrive, To Do, OneNote) ----
+  # Each user clicks "Connect" and signs in with their Microsoft account (work or personal).
+  # IMP-Chat keeps the token per user, refreshes it and passes it to the server, which calls
+  # Microsoft Graph with it. One-time setup: npm run impchat:connect. Guide: docs/impchat/microsoft.md
   microsoft365:
     title: 'Microsoft 365'
-    description: 'Outlook mail and calendar, OneDrive, SharePoint, Teams, To Do and OneNote of the signed-in user.'
+    description: 'Outlook mail and calendar, contacts, OneDrive, To Do and OneNote of the connected Microsoft account.'
     type: streamable-http
     url: 'http://ms365:3000/mcp'
-    headers:
-      Authorization: 'Bearer {{LIBRECHAT_OPENID_ACCESS_TOKEN}}'
+    requiresOAuth: true
+    oauth:
+      authorization_url: 'https://login.microsoftonline.com/${MS365_TENANT_ID}/oauth2/v2.0/authorize'
+      token_url: 'https://login.microsoftonline.com/${MS365_TENANT_ID}/oauth2/v2.0/token'
+      client_id: '${MS365_CLIENT_ID}'
+      client_secret: '${MS365_CLIENT_SECRET}'
+      send_resource_parameter: false
+      scope: 'openid profile offline_access User.Read Mail.ReadWrite Mail.Send MailboxSettings.ReadWrite Calendars.ReadWrite Contacts.ReadWrite Files.ReadWrite Tasks.ReadWrite Notes.ReadWrite'
     timeout: 120000
     startup: false
     chatMenu: true
 
-  # ---- Google Workspace (Gmail, Drive, Calendar, Docs, Sheets, Slides, Forms, Tasks, Chat) ----
-  # Each user connects their own Google account (OAuth). The MCP server only validates the
-  # user's Google token and holds no credentials itself. Start with: --profile google.
+  # ---- Google Workspace (Gmail, Drive, Calendar, Docs, Sheets, Slides, Forms, Tasks) ----
+  # Each user clicks "Connect" and signs in with their Google account (OAuth). The MCP server only
+  # validates the user's token and holds no credentials itself. One-time setup: npm run impchat:connect.
   # Guide: docs/impchat/google.md
   google-workspace:
     title: 'Google Workspace'

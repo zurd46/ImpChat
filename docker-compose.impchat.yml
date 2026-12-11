@@ -134,7 +134,10 @@ services:
     networks:
       - speech
 
-  # ---- Optional: Microsoft 365 via Microsoft Graph (docker compose ... --profile microsoft) ----
+  # ---- Optional: Microsoft 365 via Microsoft Graph ----
+  # Started automatically once `npm run impchat:connect` set COMPOSE_PROFILES in .env
+  # (or by hand: docker compose ... --profile microsoft up -d).
+  # Holds no credentials: each request carries the user's own Graph token, which the server validates.
   ms365:
     profiles: ["microsoft"]
     container_name: impchat-ms365
@@ -147,18 +150,12 @@ services:
       - -y
       - "@softeria/ms-365-mcp-server@0.204.1"
       - --http=0.0.0.0:3000
-      - --obo
-      - --org-mode
     environment:
-      - MS365_MCP_CLIENT_ID=${OPENID_CLIENT_ID}
-      - MS365_MCP_CLIENT_SECRET=${OPENID_CLIENT_SECRET}
-      - MS365_MCP_TENANT_ID=${MS365_TENANT_ID}
-      - MS365_MCP_OBO_ALLOWED_TENANTS=${MS365_TENANT_ID}
       - MS365_MCP_DEFAULT_TIMEZONE=${TZ:-Europe/Zurich}
     networks:
       - integrations
 
-  # ---- Optional: Google Workspace (docker compose ... --profile google) ----
+  # ---- Optional: Google Workspace (profile google, set by npm run impchat:connect) ----
   google-workspace:
     profiles: ["google"]
     container_name: impchat-google

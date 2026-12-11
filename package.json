@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "impchat:setup": "node scripts/impchat/setup-env.mjs",
+    "impchat:connect": "node scripts/impchat/connect.mjs",
     "impchat:up": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml up -d --build",
     "impchat:down": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml down",
     "impchat:logs": "docker compose -f docker-compose.yml -f docker-compose.impchat.yml logs -f api",

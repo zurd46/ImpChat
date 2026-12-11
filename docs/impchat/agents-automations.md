@@ -57,5 +57,5 @@ noch interne Dienste erreichen.
 
 In `impchat.yaml` unter `mcpServers` eintragen. Beispiele stehen in `librechat.example.yaml`. Server über das Netzwerk
 (`streamable-http`) mit privater Adresse müssen zusätzlich unter `mcpSettings.allowedAddresses` stehen. Für Server mit
-persönlichen Zugangsdaten `customUserVars` (wie bei GitHub) oder `requiresOAuth` (wie bei Google) verwenden, damit jeder
+persönlichen Zugangsdaten `requiresOAuth` (wie bei Microsoft 365, Google und GitHub) oder `customUserVars` (API-Schlüssel) verwenden, damit jeder
 Nutzer seine eigenen Zugangsdaten hinterlegt.
