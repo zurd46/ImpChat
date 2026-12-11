@@ -32,6 +32,7 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Websuche** | Selbst gehostetes SearXNG – ohne API-Key, ohne Tracking. |
 | **Microsoft** | Outlook, Kalender, Kontakte, OneDrive, To Do, OneNote über Microsoft Graph – „Verbinden“ klicken, mit Firmen- oder Privatkonto anmelden. Optional Anmeldung mit Entra ID (SSO). |
 | **Google** | Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms, Tasks – „Verbinden“ klicken, mit dem Google-Konto anmelden. Optional Anmeldung mit Google. |
+| **Slack** | Agenten in Slack erwähnen oder direkt anschreiben – mit den eigenen Rechten, Verbindungen und Freigaben (`npm run impchat:slack`). |
 | **Oberfläche** | Artifacts (React/HTML/Mermaid), Code-Interpreter (optionaler Zusatzdienst), Bilder, Sprache (diktieren, vorlesen, Gesprächsmodus – lokal mit Whisper und Piper), geteilte Links, Mehrbenutzer mit Rollen, Admin-Panel, Deutsch und viele weitere Sprachen. |
 
 ## Schnellstart (Docker)
@@ -80,6 +81,7 @@ mit dem eigenen Konto an. Den Rest übernimmt IMP-Chat, auch das Erneuern der An
 - [Microsoft 365](docs/impchat/microsoft.md)
 - [Google Workspace & Google-Login](docs/impchat/google.md)
 - [GitHub](docs/impchat/github.md)
+- [Slack](docs/impchat/slack.md)
 - [Sicherheit & Betrieb](docs/impchat/security.md)
 - [Fork pflegen: Updates von LibreChat übernehmen](docs/impchat/upstream.md)
 - Alle Konfigurationsoptionen: [`librechat.example.yaml`](librechat.example.yaml) und die [LibreChat-Dokumentation](https://www.librechat.ai/docs)
