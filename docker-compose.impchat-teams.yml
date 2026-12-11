@@ -1,0 +1,30 @@
+# Microsoft Teams: the bot answers in 1:1 chats with an IMP-Chat agent.
+# Start: npm run impchat:teams   Setup: docs/impchat/teams.md
+services:
+  teams:
+    container_name: impchat-teams
+    image: impchat-teams:local
+    build:
+      context: .
+      dockerfile: utils/teams/Dockerfile
+    restart: always
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - api
+    environment:
+      MICROSOFT_APP_ID: ${TEAMS_APP_ID:?Set TEAMS_APP_ID in .env (docs/impchat/teams.md)}
+      MICROSOFT_APP_PASSWORD: ${TEAMS_APP_PASSWORD:?Set TEAMS_APP_PASSWORD in .env}
+      MICROSOFT_APP_TENANT_ID: ${TEAMS_TENANT_ID:?Set TEAMS_TENANT_ID in .env}
+      IMPCHAT_URL: http://api:${PORT:-3080}
+      IMPCHAT_API_KEY: ${TEAMS_IMPCHAT_API_KEY:?Set TEAMS_IMPCHAT_API_KEY in .env}
+      IMPCHAT_AGENT_ID: ${TEAMS_AGENT_ID:?Set TEAMS_AGENT_ID in .env}
+      TEAMS_ALLOWED_USERS: ${TEAMS_ALLOWED_USERS:-}
+      TEAMS_HISTORY: ${TEAMS_HISTORY:-20}
+      TEAMS_SERVICE_HOSTS: ${TEAMS_SERVICE_HOSTS:-smba.trafficmanager.net}
+    # Your HTTPS reverse proxy forwards https://<domain>/api/teams/messages to this port.
+    ports:
+      - '127.0.0.1:${TEAMS_PORT:-3978}:3978'
