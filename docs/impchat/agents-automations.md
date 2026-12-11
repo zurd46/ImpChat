@@ -17,7 +17,7 @@ Unter **Agenten → Neu** legst du einen Agenten mit Name, Anweisungen, Modell u
 | **Hintergrund** | Lange Aufgaben laufen weiter, auch wenn du den Tab schließt (`run_in_background`). |
 | **Skills** | Wiederverwendbare Anleitungen als `SKILL.md`, manuell, automatisch oder immer aktiv (Ordner `skill/`). |
 | **Memory** | Der Agent merkt sich Fakten über dich über Chats hinweg. |
-| **Rückfragen & Freigaben** | Der Agent fragt nach, statt zu raten (`ask_user_question`). Schreibende Aktionen werden zur Freigabe vorgelegt. |
+| **Rückfragen & Freigaben** | Der Agent fragt nach, statt zu raten (`ask_user_question`). Aktionen mit Wirkung nach aussen werden zur Freigabe vorgelegt ([Freigabe vor Aktionen](approvals.md)). |
 | **Agent-Builder** | Ein Agent kann selbst Agenten anlegen und anpassen (`agent_builder`). |
 
 ## Automatisierungen (geplante Läufe)
@@ -28,7 +28,7 @@ Bei einem Agenten oder im Chat-Menü **Zeitplan** wählen. Einstellbar sind:
 - **Ziel**: jedes Mal ein neuer Chat oder immer derselbe Chat, optional in einem Projekt.
 - **Auftrag**: der Prompt, den der Agent zu jedem Termin ausführt.
 
-Beispiele:
+Beispiele (fertige Anweisungen in [Fertige Assistenten](assistants.md#als-automatisierung-planen)):
 
 - *Werktags 07:30:* „Fasse meine ungelesenen Mails (Microsoft 365) zusammen und erstelle eine To-do-Liste.“
 - *Montags 08:00:* „Recherchiere Neuigkeiten zu <Thema> der letzten Woche und lege einen Bericht in `workspace/berichte/` ab.“

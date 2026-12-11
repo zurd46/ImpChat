@@ -4,11 +4,12 @@
 
 - **Secrets** erzeugt `npm run impchat:setup` lokal und zufällig (`crypto.randomBytes`). `.env` wird mit den Rechten
   `0600` angelegt und ist in `.gitignore`. Nie committen.
-- **Interne Dienste** (MongoDB, Meilisearch, RAG-API, SearXNG, Browser, Microsoft-/Google-MCP) sind nicht nach außen
+- **Interne Dienste** (MongoDB, Meilisearch, RAG-API, SearXNG, Browser, Sprachdienst, Microsoft-/Google-MCP) sind nicht nach außen
   veröffentlicht. Veröffentlicht ist nur IMP-Chat selbst (Port `PORT`, Standard 3080) und das Admin-Panel
   (`ADMIN_PANEL_PORT`, Standard 3000).
 - **Browser-Isolation**: Der Playwright-Browser hängt nur im Netzwerk `browser`. Von Agenten geöffnete Webseiten
-  erreichen weder die Datenbank noch die RAG-API.
+  erreichen weder die Datenbank noch die RAG-API. Der Sprachdienst hängt nur im Netzwerk `speech` und verlangt
+  `SPEECH_API_KEY`.
 - **SSRF-Schutz**: LibreChat blockiert Aufrufe an private Adressen. Ausnahmen sind einzeln pro `host:port` freigegeben
   (`endpoints.allowedAddresses`, `webSearch.allowedAddresses`, `mcpSettings.allowedAddresses`).
 - **MCP-Server**: Nutzer dürfen die konfigurierten Server verwenden, aber keine eigenen anlegen
@@ -33,6 +34,6 @@
 Agenten lesen Webseiten, Mails und Dokumente. Darin können Anweisungen versteckt sein. Deshalb:
 
 - Agenten nur die Werkzeuge geben, die sie brauchen (`toolFilter` je MCP-Server, Werkzeugauswahl je Agent).
-- Schreibende Aktionen (Mail senden, Dateien löschen) über Tool-Freigaben bestätigen lassen
-  (siehe `docs/tool-approval-modes.md`).
+- Aktionen mit Wirkung nach aussen (Mail senden, Termine, Löschen, Teilen) brauchen eine Freigabe. Die Regeln sind
+  vorkonfiguriert: [Freigabe vor Aktionen](approvals.md).
 - Für Microsoft und Google nur die nötigen Berechtigungen erteilen.
