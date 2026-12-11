@@ -3,7 +3,8 @@
 # (`npm run impchat:up` does the same.)
 #
 # Adds: local image build (IMP-Chat branding), impchat.yaml config, automations (schedules),
-# a shared workspace folder, self-hosted web search (SearXNG) and an isolated browser for agents.
+# a shared workspace folder, self-hosted web search (SearXNG), an isolated browser for agents
+# and a local speech service (dictation and read-aloud).
 
 services:
   api:
@@ -17,6 +18,7 @@ services:
       - rag_api
       - searxng
       - playwright
+      - speech
     environment:
       - CONFIG_PATH=/app/impchat.yaml
       - SCHEDULES_SINGLE_PROCESS=true
@@ -34,6 +36,7 @@ services:
       - default
       - browser
       - integrations
+      - speech
 
   # Private metasearch engine for the agents' web search. Not published to the host.
   searxng:
@@ -80,6 +83,56 @@ services:
       - EMBEDDINGS_PROVIDER=${EMBEDDINGS_PROVIDER:-ollama}
       - EMBEDDINGS_MODEL=${EMBEDDINGS_MODEL:-nomic-embed-text}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+
+  # Local speech service (OpenAI-compatible): Whisper for dictation, Piper for German voices.
+  # Models load on demand and unload when idle; downloads are cached in the speech-models volume.
+  speech:
+    container_name: impchat-speech
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
+    restart: always
+    environment:
+      - API_KEY=${SPEECH_API_KEY:?Set SPEECH_API_KEY in .env (npm run impchat:setup creates it)}
+      - ENABLE_UI=false
+      - LOG_LEVEL=info
+    volumes:
+      - speech-models:/home/ubuntu/.cache/huggingface/hub
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # The API key guards every route, /health included.
+      test: ["CMD-SHELL", "curl --fail --silent -o /dev/null -H \"Authorization: Bearer $$API_KEY\" http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - speech
+
+  # One-shot: downloads the speech models once (later starts find them in the cache and exit).
+  # Plain HTTP on purpose: the request stays inside the internal `speech` network (no host port).
+  speech-models:
+    container_name: impchat-speech-models
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
+    restart: "no"
+    depends_on:
+      speech:
+        condition: service_healthy
+    environment:
+      - SPEECH_API_KEY=${SPEECH_API_KEY}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        for m in Systran/faster-whisper-small speaches-ai/piper-de_DE-thorsten-medium; do
+        curl --fail --silent --show-error -X POST -H "Authorization: Bearer $$SPEECH_API_KEY"
+        "http://speech:8000/v1/models/$$m" || exit 1; echo " $$m ok"; done
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - speech
 
   # ---- Optional: Microsoft 365 via Microsoft Graph (docker compose ... --profile microsoft) ----
   ms365:
@@ -135,6 +188,11 @@ services:
 
 # browser:      the Playwright browser only (internet access, no access to internal services)
 # integrations: Microsoft 365 / Google Workspace MCP servers (internet access, no access to the databases)
+# speech:       the speech service (internet only to download models, no access to the databases)
 networks:
   browser:
   integrations:
+  speech:
+
+volumes:
+  speech-models:

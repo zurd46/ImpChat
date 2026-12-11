@@ -20,6 +20,8 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | Bereich | Was IMP-Chat mitbringt |
 |---|---|
 | **Modelle** | Lokal: Ollama, LM Studio (und jeder OpenAI-kompatible Server). Cloud: OpenAI, Anthropic (Claude), Google Gemini, Mistral, OpenRouter (hunderte Modelle). |
+| **Assistenten** | Fertig eingerichtet: Recherche, Dateien & Dokumente, Web-Aufgabe, Postfach & Kalender, Tagesbriefing. |
+| **Freigaben** | Lesen läuft frei; Senden, Anlegen, Ändern, Löschen und Teilen nur nach Klick auf die Freigabekarte. |
 | **Agenten** | No-Code-Agent-Builder, Subagenten und Agenten-Graphen, Hintergrund-Aufgaben, Skills (`SKILL.md`), Memory, Rückfragen und Tool-Freigaben, Agenten, die Agenten bauen. |
 | **Automatisierung** | Geplante Agenten-Läufe (stündlich, täglich, werktags, wöchentlich oder Cron), Projekte, Agent-Events. |
 | **Werkzeuge (MCP)** | Workspace-Ordner (Dateien lesen/schreiben), Browser-Steuerung (Playwright), Sequential Thinking, Zeit, GitHub, Microsoft 365, Google Workspace – plus beliebige eigene MCP-Server. |
@@ -27,7 +29,7 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Websuche** | Selbst gehostetes SearXNG – ohne API-Key, ohne Tracking. |
 | **Microsoft** | Anmeldung mit Entra ID (SSO), Outlook, Kalender, OneDrive, SharePoint, Teams, To Do über Microsoft Graph – im Namen des angemeldeten Nutzers. |
 | **Google** | Anmeldung mit Google, Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms, Tasks – pro Nutzer verbunden. |
-| **Oberfläche** | Artifacts (React/HTML/Mermaid), Code-Interpreter (optionaler Zusatzdienst), Bilder, Sprache, geteilte Links, Mehrbenutzer mit Rollen, Admin-Panel, Deutsch und viele weitere Sprachen. |
+| **Oberfläche** | Artifacts (React/HTML/Mermaid), Code-Interpreter (optionaler Zusatzdienst), Bilder, Sprache (diktieren, vorlesen, Gesprächsmodus – lokal mit Whisper und Piper), geteilte Links, Mehrbenutzer mit Rollen, Admin-Panel, Deutsch und viele weitere Sprachen. |
 
 ## Schnellstart (Docker)
 
@@ -46,7 +48,7 @@ Für den Privatbetrieb danach in `.env` `ALLOW_REGISTRATION=false` setzen.
 Lokale Modelle (optional):
 
 ```bash
-ollama pull llama3.2           # Chat-Modell
+ollama pull qwen3:8b           # Chat-Modell der fertigen Assistenten
 ollama pull nomic-embed-text   # Embeddings für "Mit eigenen Dateien chatten" (RAG)
 ```
 
@@ -63,7 +65,10 @@ docker compose -f docker-compose.yml -f docker-compose.impchat.yml --profile mic
 
 ## Dokumentation
 
+- [Fertige Assistenten & Vorlagen für Automatisierungen](docs/impchat/assistants.md)
+- [Freigabe vor Aktionen](docs/impchat/approvals.md)
 - [Agenten & Automatisierungen](docs/impchat/agents-automations.md)
+- [Sprache: diktieren und vorlesen](docs/impchat/speech.md)
 - [Microsoft 365 & Entra ID](docs/impchat/microsoft.md)
 - [Google Workspace & Google-Login](docs/impchat/google.md)
 - [Sicherheit & Betrieb](docs/impchat/security.md)
@@ -74,8 +79,8 @@ docker compose -f docker-compose.yml -f docker-compose.impchat.yml --profile mic
 
 | Datei | Zweck |
 |---|---|
-| `impchat.yaml` | IMP-Chat-Konfiguration: Modelle, Agenten-Fähigkeiten, Automatisierungen, MCP-Server, Websuche. |
-| `docker-compose.impchat.yml` | Overlay auf LibreChats `docker-compose.yml`: eigenes Image, SearXNG, Browser, Microsoft-/Google-Dienste. |
+| `impchat.yaml` | IMP-Chat-Konfiguration: Modelle, Assistenten, Agenten-Fähigkeiten, Freigaben, Automatisierungen, MCP-Server, Websuche, Sprache. |
+| `docker-compose.impchat.yml` | Overlay auf LibreChats `docker-compose.yml`: eigenes Image, SearXNG, Browser, Sprachdienst, Microsoft-/Google-Dienste. |
 | `.env.impchat.example` | IMP-Chat-Einstellungen; `npm run impchat:setup` übernimmt sie in `.env`. |
 | `searxng/settings.yml` | Einstellungen der Suchmaschine. |
 | `workspace/` | Gemeinsamer Arbeitsordner, auf den Agenten über MCP zugreifen. |
