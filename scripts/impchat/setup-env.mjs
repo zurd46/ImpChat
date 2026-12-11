@@ -27,6 +27,7 @@ const generated = {
   MEILI_MASTER_KEY: hex(32),
   SEARXNG_SECRET: hex(32),
   SPEECH_API_KEY: hex(32),
+  VNC_PASSWORD: hex(4),
   ADMIN_PANEL_SESSION_SECRET: hex(32),
   OPENID_SESSION_SECRET: hex(32),
 };
