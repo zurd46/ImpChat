@@ -25,6 +25,8 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Modelle** | Lokal: Ollama, LM Studio (und jeder OpenAI-kompatible Server). Cloud: OpenAI, Anthropic (Claude), Google Gemini, Mistral, OpenRouter (hunderte Modelle). |
 | **Assistenten** | Fertig eingerichtet: Recherche, Dateien & Dokumente, Web-Aufgabe, Postfach & Kalender, Tagesbriefing. |
 | **Freigaben** | Lesen läuft frei; Senden, Anlegen, Ändern, Löschen und Teilen nur nach Klick auf die Freigabekarte. |
+| **Budgets** | 20 USD pro Person und Monat für Cloud-Modelle (anpassbar pro Rolle, Gruppe oder Person); lokale Modelle kostenlos; Verbrauch unter Insights. |
+| **Audit & Rechte** | Fälschungssicheres Protokoll jedes Werkzeugaufrufs und jeder Freigabe (ohne Inhalte); Werkzeuge und Freigaberegeln pro Rolle, Gruppe oder Person. |
 | **Agenten** | No-Code-Agent-Builder, Subagenten und Agenten-Graphen, Hintergrund-Aufgaben, Skills (`SKILL.md`), Memory, Rückfragen und Tool-Freigaben, Agenten, die Agenten bauen. |
 | **Automatisierung** | Geplante Agenten-Läufe (stündlich, täglich, werktags, wöchentlich oder Cron), Projekte, Agent-Events. |
 | **Werkzeuge (MCP)** | Workspace-Ordner (Dateien lesen/schreiben), Browser-Steuerung (Playwright), Sequential Thinking, Zeit, GitHub, Microsoft 365, Google Workspace – plus beliebige eigene MCP-Server. |
@@ -33,6 +35,7 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Websuche** | Selbst gehostetes SearXNG – ohne API-Key, ohne Tracking. |
 | **Microsoft** | Outlook, Kalender, Kontakte, OneDrive, To Do, OneNote über Microsoft Graph – „Verbinden“ klicken, mit Firmen- oder Privatkonto anmelden. Optional Anmeldung mit Entra ID (SSO). |
 | **Google** | Gmail, Drive, Kalender, Docs, Sheets, Slides, Forms, Tasks – „Verbinden“ klicken, mit dem Google-Konto anmelden. Optional Anmeldung mit Google. |
+| **Slack** | Agenten in Slack erwähnen oder direkt anschreiben – mit den eigenen Rechten, Verbindungen und Freigaben (`npm run impchat:slack`). |
 | **Oberfläche** | Artifacts (React/HTML/Mermaid), Code-Interpreter (optionaler Zusatzdienst), Bilder, Sprache (diktieren, vorlesen, Gesprächsmodus – lokal mit Whisper und Piper), geteilte Links, Mehrbenutzer mit Rollen, Admin-Panel, Deutsch und viele weitere Sprachen. |
 
 ## Schnellstart (Docker)
@@ -76,12 +79,15 @@ mit dem eigenen Konto an. Den Rest übernimmt IMP-Chat, auch das Erneuern der An
 
 - [Fertige Assistenten & Vorlagen für Automatisierungen](docs/impchat/assistants.md)
 - [Freigabe vor Aktionen](docs/impchat/approvals.md)
+- [Budgets und Kosten](docs/impchat/budgets.md)
+- [Audit-Protokoll und Rechte](docs/impchat/governance.md)
 - [Agenten & Automatisierungen](docs/impchat/agents-automations.md)
 - [Bot-Computer mit Live-Ansicht](docs/impchat/computer.md)
 - [Sprache: diktieren und vorlesen](docs/impchat/speech.md)
 - [Microsoft 365](docs/impchat/microsoft.md)
 - [Google Workspace & Google-Login](docs/impchat/google.md)
 - [GitHub](docs/impchat/github.md)
+- [Slack](docs/impchat/slack.md)
 - [Sicherheit & Betrieb](docs/impchat/security.md)
 - [Fork pflegen: Updates von LibreChat übernehmen](docs/impchat/upstream.md)
 - Alle Konfigurationsoptionen: [`librechat.example.yaml`](librechat.example.yaml) und die [LibreChat-Dokumentation](https://www.librechat.ai/docs)
