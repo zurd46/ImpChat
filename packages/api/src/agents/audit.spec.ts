@@ -1,5 +1,5 @@
 import type { PostToolBatchHookInput, PermissionDeniedHookInput } from '@librechat/agents';
-import type { RecordAuditEntryInput } from '@librechat/data-schemas';
+import type { IUser, AppConfig, RecordAuditEntryInput } from '@librechat/data-schemas';
 import type { Agents } from 'librechat-data-provider';
 import {
   splitToolName,
@@ -7,6 +7,7 @@ import {
   isToolAuditEnabled,
   auditApprovalResume,
   createToolAuditHooks,
+  createResponseDecisionAudit,
 } from './audit';
 
 const person = { id: 'u1', name: 'Dana', tenantId: 't1' };
@@ -223,6 +224,90 @@ describe('auditApprovalResume', () => {
       payload: { type: 'ask_user_question' },
       decisions,
     });
+    expect(record).not.toHaveBeenCalled();
+  });
+});
+
+describe('createResponseDecisionAudit', () => {
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  const user = { _id: 'u9', name: 'Dana', email: 'dana@example.com' } as unknown as IUser;
+  const response = { userId: 'u9', tenantId: 't9', conversationId: 'c9', agentId: 'agent_9' };
+  const action = {
+    payload: {
+      type: 'tool_approval',
+      action_requests: [
+        { name: 'send-mail_mcp_microsoft365', tool_call_id: 'x', arguments: { to: 'a' } },
+      ],
+      review_configs: [],
+    } as Agents.ToolApprovalInterruptPayload,
+  };
+  const enabled = { config: { audit: { toolCalls: true } } } as unknown as AppConfig;
+
+  it("records the response owner's decision with their own config", async () => {
+    const { entries, record } = recorder();
+    const getConfig = jest.fn(async () => enabled);
+    const onDecided = createResponseDecisionAudit({
+      record,
+      findUser: async () => user,
+      getConfig,
+    });
+    onDecided?.({
+      record: response,
+      action,
+      decision: { decisions: [{ tool_call_id: 'x', decision: 'reject' }] },
+    });
+    await flush();
+    expect(getConfig).toHaveBeenCalledWith(user);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      action: 'approval.decided',
+      outcome: 'denied',
+      actor: { type: 'user', id: 'u9', name: 'Dana' },
+      target: { type: 'tool', id: 'send-mail_mcp_microsoft365' },
+      tenantId: 't9',
+      metadata: { conversationId: 'c9', agentId: 'agent_9', mcpServer: 'microsoft365' },
+    });
+    expect(JSON.stringify(entries)).not.toContain('"to"');
+  });
+
+  it('records nothing when auditing is off, the user is gone or the action is a question', async () => {
+    const { entries, record } = recorder();
+    const decision = { decisions: [{ tool_call_id: 'x', decision: 'approve' }] };
+    createResponseDecisionAudit({
+      record,
+      findUser: async () => user,
+      getConfig: async () => ({}) as AppConfig,
+    })?.({ record: response, action, decision });
+    createResponseDecisionAudit({
+      record,
+      findUser: async () => null,
+      getConfig: async () => enabled,
+    })?.({ record: response, action, decision });
+    createResponseDecisionAudit({
+      record,
+      findUser: async () => user,
+      getConfig: async () => enabled,
+    })?.({ record: response, action: { payload: { type: 'ask_user_question' } }, decision });
+    await flush();
+    expect(entries).toHaveLength(0);
+    expect(
+      createResponseDecisionAudit({ findUser: async () => user, getConfig: async () => enabled }),
+    ).toBeUndefined();
+  });
+
+  it('never throws when the user lookup fails', async () => {
+    const { record } = recorder();
+    const onDecided = createResponseDecisionAudit({
+      record,
+      findUser: async () => {
+        throw new Error('db down');
+      },
+      getConfig: async () => enabled,
+    });
+    expect(() =>
+      onDecided?.({ record: response, action, decision: { decisions: [] } }),
+    ).not.toThrow();
+    await flush();
     expect(record).not.toHaveBeenCalled();
   });
 });

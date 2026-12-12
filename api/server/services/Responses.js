@@ -26,6 +26,7 @@ const dependencies = {
   getDeploymentConfig: getAppConfig,
   publicBaseURL: process.env.DOMAIN_CLIENT,
   findUser: (userId) => db.findUser({ _id: userId }),
+  recordAuditEntry: db.recordAuditEntry,
   getKey: db.getAgentApiKeyById,
   authorizeBinding: (...args) =>
     require('./ChannelAuthority').authorizeChannelResponseKeySource(...args),

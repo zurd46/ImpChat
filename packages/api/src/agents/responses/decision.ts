@@ -65,6 +65,12 @@ export interface ResponseDecisionDependencies {
   }) => Promise<boolean>;
   /** Only publish the immutable saved intent; never execute inline. Worker admission repeats live checkpoint/content authority. */
   enqueue: (record: StoredResponseRecord) => Promise<void>;
+  /** Observes the one submission that saved a new decision; equivalent retries do not repeat it. */
+  onDecided?: (input: {
+    record: StoredResponseRecord;
+    action: Agents.PendingAction;
+    decision: ResponseReviewDecision;
+  }) => void;
   now?: () => number;
 }
 
@@ -239,6 +245,7 @@ export function createResponseDecisionSubmission(
         );
         if (!saved.ok) return unavailable;
         record = saved.record;
+        if (!saved.replayed) deps.onDecided?.({ record, action, decision });
       } catch (error) {
         const current = await deps.storage.read(owner, responseId);
         if (!current || !sameIntent(current)) throw error;

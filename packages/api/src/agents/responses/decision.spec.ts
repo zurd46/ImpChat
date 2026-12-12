@@ -138,13 +138,16 @@ function fixture(
 ) {
   const enqueue = jest.fn(async (_record: StoredResponseRecord) => {});
   const validate = jest.fn(options.validate ?? (async () => true));
+  const onDecided = jest.fn();
   return {
     enqueue,
     validate,
+    onDecided,
     submit: createResponseDecisionSubmission({
       storage,
       jobs,
       enqueue,
+      onDecided,
       authorize: async () => options.authorize?.() ?? true,
       validate,
       now: options.now,
@@ -219,6 +222,35 @@ it('preserves tool edits and scope while canonicalizing equivalent object and ba
       b: { type: 'approve' },
     });
     expect(JSON.parse(record.resume!.decisionJSON!).decisions[1].scope).toBe('session');
+  }));
+
+it('reports a saved tool decision exactly once across concurrent and changed retries', () =>
+  scoped(async () => {
+    const { action } = await setup({
+      type: 'tool_approval',
+      action_requests: [{ name: 'send_mail', tool_call_id: 'a', arguments: {} }],
+      review_configs: [
+        { action_name: 'send_mail', tool_call_id: 'a', allowed_decisions: ['approve', 'reject'] },
+      ],
+    });
+    const f = fixture();
+    const decision = {
+      actionId: action.actionId,
+      decisions: [{ tool_call_id: 'a', decision: 'approve' }],
+    };
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => f.submit(owner, responseId, decision)),
+    );
+    expect(results.every((result) => result.ok)).toBe(true);
+    await f.submit(owner, responseId, {
+      actionId: action.actionId,
+      decisions: [{ tool_call_id: 'a', decision: 'reject' }],
+    });
+    expect(f.onDecided).toHaveBeenCalledTimes(1);
+    const [{ record, action: reported, decision: saved }] = f.onDecided.mock.calls[0];
+    expect(record.userId).toBe(owner.userId);
+    expect(reported.actionId).toBe(action.actionId);
+    expect(saved.decisions).toEqual([{ tool_call_id: 'a', decision: 'approve' }]);
   }));
 
 it('rejects a changed decision without replacing or requeueing the original intent', () =>
