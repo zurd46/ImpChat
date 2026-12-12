@@ -204,3 +204,4 @@ scripts/activity-labels/results/
 
 # Mutation testing sandboxes
 .stryker-tmp/
+/teams-app.zip
