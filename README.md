@@ -26,6 +26,7 @@ oder Team-Arbeitsplatz – im Stil von ChatGPT bzw. Claude Cowork.
 | **Assistenten** | Fertig eingerichtet: Recherche, Dateien & Dokumente, Web-Aufgabe, Postfach & Kalender, Tagesbriefing. |
 | **Freigaben** | Lesen läuft frei; Senden, Anlegen, Ändern, Löschen und Teilen nur nach Klick auf die Freigabekarte. |
 | **Budgets** | 20 USD pro Person und Monat für Cloud-Modelle (anpassbar pro Rolle, Gruppe oder Person); lokale Modelle kostenlos; Verbrauch unter Insights. |
+| **Audit & Rechte** | Fälschungssicheres Protokoll jedes Werkzeugaufrufs und jeder Freigabe (ohne Inhalte); Werkzeuge und Freigaberegeln pro Rolle, Gruppe oder Person. |
 | **Agenten** | No-Code-Agent-Builder, Subagenten und Agenten-Graphen, Hintergrund-Aufgaben, Skills (`SKILL.md`), Memory, Rückfragen und Tool-Freigaben, Agenten, die Agenten bauen. |
 | **Automatisierung** | Geplante Agenten-Läufe (stündlich, täglich, werktags, wöchentlich oder Cron), Projekte, Agent-Events. |
 | **Werkzeuge (MCP)** | Workspace-Ordner (Dateien lesen/schreiben), Browser-Steuerung (Playwright), Sequential Thinking, Zeit, GitHub, Microsoft 365, Google Workspace – plus beliebige eigene MCP-Server. |
@@ -77,6 +78,7 @@ mit dem eigenen Konto an. Den Rest übernimmt IMP-Chat, auch das Erneuern der An
 - [Fertige Assistenten & Vorlagen für Automatisierungen](docs/impchat/assistants.md)
 - [Freigabe vor Aktionen](docs/impchat/approvals.md)
 - [Budgets und Kosten](docs/impchat/budgets.md)
+- [Audit-Protokoll und Rechte](docs/impchat/governance.md)
 - [Agenten & Automatisierungen](docs/impchat/agents-automations.md)
 - [Sprache: diktieren und vorlesen](docs/impchat/speech.md)
 - [Microsoft 365](docs/impchat/microsoft.md)

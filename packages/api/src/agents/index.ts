@@ -1,4 +1,5 @@
 export * from './access';
+export * from './audit';
 export * from './avatars';
 export * from './attachments';
 export * from './attachable';

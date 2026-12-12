@@ -240,7 +240,6 @@ endpoints:
     - 'host.docker.internal:1234'
     - 'ollama:11434'
 
-# Web search: self-hosted SearXNG (no API key, no tracking) + Keenable scraper (keyless).
 # Spending limit per person for cloud models (OpenAI, Anthropic, Google, OpenRouter, Mistral).
 # 1'000'000 credits = 1 USD at the providers' list prices. Every person gets USD 20 per calendar
 # month; unused credit does not carry over. Local models (Ollama, LM Studio) cost nothing.
@@ -261,6 +260,13 @@ balance:
 transactions:
   enabled: true
 
+# Audit trail: every tool call of an agent (executed, failed, refused) and every approval
+# decision is recorded with person, tool, agent and conversation, never with arguments or
+# results. The log is tamper-evident (hash chain). See docs/impchat/governance.md.
+audit:
+  toolCalls: true
+
+# Web search: self-hosted SearXNG (no API key, no tracking) + Keenable scraper (keyless).
 webSearch:
   searchProvider: searxng
   searxngInstanceUrl: '${SEARXNG_INSTANCE_URL}'
