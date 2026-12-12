@@ -1,0 +1,42 @@
+# IMP-Chat in Slack: the channel gateway, built from this checkout.
+# Start (`npm run impchat:slack` does the same):
+#   docker compose -f docker-compose.yml -f docker-compose.impchat.yml \
+#     -f docker-compose.mongo-replica.yml -f docker-compose.impchat-slack.yml up -d --build
+#
+# Needs public HTTPS for DOMAIN_SERVER and DOMAIN_CLIENT and MongoDB as a replica set
+# (docker-compose.mongo-replica.yml; back up the data folder before the first start).
+# Slack apps are registered by an admin in IMP-Chat, not in .env. Guide: docs/impchat/slack.md
+services:
+  api:
+    environment:
+      - SLACK_WORKSPACES_ENABLED=true
+      - SLACK_GATEWAY_URL=${SLACK_GATEWAY_URL:-}
+
+  # Receives Slack events and hands them to IMP-Chat over the internal network. It holds no
+  # database access; the shared service token (CHANNEL_SERVICE_TOKEN) authenticates it.
+  # Published on loopback only: put an HTTPS reverse proxy in front of it.
+  channel-gateway:
+    container_name: impchat-slack
+    image: impchat-channel-gateway:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: packages/channel-gateway/Dockerfile
+    depends_on:
+      - api
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '127.0.0.1:${CHANNEL_GATEWAY_PORT:-3081}:8080'
+    environment:
+      LIBRECHAT_INTERNAL_URL: http://api:${PORT:-3080}
+      CHANNEL_SERVICE_TOKEN: ${CHANNEL_SERVICE_TOKEN:?Set CHANNEL_SERVICE_TOKEN in .env (openssl rand -hex 32)}
+      CHANNEL_TENANT_ID: '_'
+      CHANNEL_ID: ''
+      SLACK_APP_TOKEN: ''
+      APP_TITLE: ${APP_TITLE:-IMP-Chat}
+    stop_grace_period: 10s

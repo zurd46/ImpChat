@@ -55,23 +55,21 @@ services:
       - SETGID
       - SETUID
 
-  # Headless Chromium controlled over MCP. It sits on its own network, so pages it opens
-  # cannot reach MongoDB, Meilisearch or the RAG API. Not published to the host.
+  # Chromium on a virtual screen, controlled over MCP, with an optional live view (noVNC)
+  # on 127.0.0.1:6080. It sits on its own network, so pages it opens
+  # cannot reach MongoDB, Meilisearch or the RAG API. MCP (8931) is not published.
   playwright:
     container_name: impchat-browser
-    image: mcr.microsoft.com/playwright/mcp:v0.0.87
+    image: impchat-computer:local
+    build:
+      context: .
+      dockerfile: utils/docker/computer/Dockerfile
     restart: always
-    init: true
-    entrypoint: node
-    command:
-      - /app/cli.js
-      - --headless
-      - --browser=chromium
-      - --no-sandbox
-      - --isolated
-      - --port=8931
-      - --host=0.0.0.0
-      - --allowed-hosts=playwright
+    shm_size: 1gb
+    environment:
+      VNC_PASSWORD: ${VNC_PASSWORD:-}
+    ports:
+      - '127.0.0.1:${COMPUTER_VIEW_PORT:-6080}:6080'
     networks:
       - browser
 

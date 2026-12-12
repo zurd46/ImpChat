@@ -89,6 +89,7 @@ import type { SubagentUsageEvent } from '~/agents/usage';
 import type { ProvisionState } from '~/agents/resources';
 import type { SdkModelHost } from './remoteSdk/builder';
 import type { SessionSend } from './sessions/contract';
+import type { RecordAuditEntry } from '~/admin/audit';
 import type { RunFileSession } from './files/session';
 import type { SessionTools } from './sessions/tools';
 import type { PromptClock } from './contextUpdates';
@@ -173,6 +174,7 @@ import { stripIntentFromToolRegistry, stripIntentFromToolDefinitions } from '~/a
 import { resolveAgentBuilderRunApproval, removeAgentBuilderTools } from '~/agents/builder';
 import { createAgentToolApprovalSession, bindRunToolApprovalSession } from './hitl/modes';
 import { resolveConfigHeaders, resolveModelHeaders, mergeHeaders } from '~/utils/headers';
+import { toAuditPerson, isToolAuditEnabled, createToolAuditHooks } from '~/agents/audit';
 import { createSdkAgentRun, resolveSdkAgentBinding, SdkAgentRuntimeError } from './sdk';
 import { interruptToolHandler, supportsRunInterruption } from '~/agents/steering/tools';
 import { getLLMConfig as getAnthropicLLMConfig } from '~/endpoints/anthropic/llm';
@@ -2706,6 +2708,7 @@ export async function createRun({
   grantExecution,
   granted = false,
   recordGrantDenial,
+  recordAuditEntry,
   toolApprovalAllows,
   toolInputValidationErrors,
   sessionStartSource,
@@ -2901,6 +2904,8 @@ export async function createRun({
    */
   granted?: boolean;
   recordGrantDenial?: (error: RunGrantPolicyError) => Promise<boolean>;
+  /** Audit writer; with `audit.toolCalls` on, every tool call of the run is recorded. */
+  recordAuditEntry?: RecordAuditEntry;
   /** Plugin-hook SessionStart lifecycle source: 'startup' (default) or 'resume' on HITL-rebuild paths. */
   sessionStartSource?: string;
   /** Request-scoped tool input failures consumed by the completion handler. */
@@ -3943,6 +3948,16 @@ export async function createRun({
     ],
     internal: true,
   });
+  const auditPerson = user != null ? toAuditPerson(user, tenantId) : null;
+  if (recordAuditEntry && auditPerson && isToolAuditEnabled(appConfig?.config)) {
+    const audit = createToolAuditHooks({
+      record: recordAuditEntry,
+      person: auditPerson,
+      conversationId: conversationId ?? requestBody?.conversationId,
+    });
+    hooks.register('PostToolBatch', { hooks: [audit.batch], internal: true });
+    hooks.register('PermissionDenied', { hooks: [audit.denied], internal: true });
+  }
   /**
    * Deployment-plugin hooks (Agent Plugins `ai.librechat/hooks/hooks.json`)
    * register last so internal policy hooks (HITL, labels, steering) keep
