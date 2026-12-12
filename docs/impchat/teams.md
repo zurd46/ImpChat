@@ -90,8 +90,8 @@ Token) und `smba.trafficmanager.net` (Antworten). Unterstützt ist die kommerzie
 
 ## Bedienung
 
-- Einfach schreiben. Der Bot zeigt „schreibt …“ und antwortet, sobald der Agent fertig ist (höchstens 2 Minuten).
-- `/neu` löscht den Gesprächsverlauf.
+- Einfach schreiben. Der Bot zeigt „schreibt …“ und antwortet, sobald der Agent fertig ist. Nach `TEAMS_TIMEOUT` Sekunden (Standard 120, höchstens 900) bricht er ab.
+- `/neu` löscht den Gesprächsverlauf. Läuft gerade eine Antwort, wird sie verworfen und nicht mehr geschickt.
 - Der Verlauf liegt nur im Arbeitsspeicher der Bridge (letzte 20 Nachrichten, `TEAMS_HISTORY`) und ist nach einem
   Neustart weg.
 

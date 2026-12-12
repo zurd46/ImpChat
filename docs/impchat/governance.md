@@ -15,7 +15,7 @@ audit:
 | `tool_call.executed` | Ein Werkzeug lief erfolgreich |
 | `tool_call.failed` | Ein Werkzeug lief und meldete einen Fehler |
 | `tool_call.denied` | Ein Werkzeug wurde vor dem Lauf gestoppt (Regel `deny`, Freigabe abgelehnt) |
-| `approval.decided` | Eine Person hat auf der Freigabekarte entschieden (freigeben, ablehnen, ändern, antworten) |
+| `approval.decided` | Eine Person hat eine Freigabe entschieden (freigeben, ablehnen, ändern, antworten) – im Chat oder über die Responses-API |
 
 Jeder Eintrag enthält die Person, in deren Auftrag der Agent arbeitet, das Werkzeug (z. B.
 `send-mail_mcp_microsoft365`), den MCP-Server, Agent, Gespräch, Lauf und Zeitpunkt. Bei

@@ -134,7 +134,7 @@ function env(extra = {}) {
   };
 }
 
-function setup({ users = USER, answer = 'Antwort', impchatStatus = 200 } = {}) {
+function setup({ users = USER, answer = 'Antwort', impchatStatus = 200, hold } = {}) {
   const calls = [];
   const json = (body, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -147,6 +147,7 @@ function setup({ users = USER, answer = 'Antwort', impchatStatus = 200 } = {}) {
     if (url.startsWith('https://login.microsoftonline.com/'))
       return json({ access_token: 'bot', expires_in: 3600 });
     if (url.endsWith('/api/agents/v1/chat/completions')) {
+      if (hold) await hold;
       return json({ choices: [{ message: { content: answer } }] }, impchatStatus);
     }
     if (url.startsWith(SERVICE)) return json({ id: 'r' });
@@ -273,6 +274,37 @@ describe('bridge', () => {
     await bridge.handle({ authorization: auth, activity: activity({ text: '/neu' }) });
     await bridge.settle();
     assert.equal(bridge.history.get(`c1|${USER}`).length, 0);
+  });
+
+  it('discards a run that was in flight when the history was reset', async () => {
+    let release;
+    const hold = new Promise((resolve) => {
+      release = resolve;
+    });
+    const { bridge, calls } = setup({ answer: 'alter Kontext', hold });
+    const auth = `Bearer ${sign()}`;
+    await bridge.handle({ authorization: auth, activity: activity() });
+    await bridge.handle({ authorization: auth, activity: activity({ id: 'm2', text: '/neu' }) });
+    release();
+    await bridge.settle();
+    assert.equal(bridge.history.get(`c1|${USER}`).length, 0);
+    assert.deepEqual(replies(calls), [
+      'Verlauf gelöscht. Die Antwort, an der ich gerade arbeite, verwerfe ich.',
+    ]);
+
+    await bridge.handle({ authorization: auth, activity: activity({ id: 'm3', text: 'Frisch' }) });
+    await bridge.settle();
+    const asks = calls.filter((call) => call.url.endsWith('/chat/completions'));
+    assert.deepEqual(JSON.parse(asks.at(-1).init.body).messages, [
+      { role: 'user', content: 'Frisch' },
+    ]);
+  });
+
+  it('reads the agent timeout from TEAMS_TIMEOUT in seconds', () => {
+    assert.equal(readConfig(env()).value.timeout, 120_000);
+    assert.equal(readConfig(env({ TEAMS_TIMEOUT: '300' })).value.timeout, 300_000);
+    assert.equal(readConfig(env({ TEAMS_TIMEOUT: 'x' })).value.timeout, 120_000);
+    assert.equal(readConfig(env({ TEAMS_TIMEOUT: '99999' })).value.timeout, 900_000);
   });
 
   it('ignores non-message activities after authentication', async () => {

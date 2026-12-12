@@ -1,7 +1,12 @@
 import { logger } from '@librechat/data-schemas';
 import { Constants } from 'librechat-data-provider';
+import type {
+  IUser,
+  AppConfig,
+  AuditMetadata,
+  RecordAuditEntryInput,
+} from '@librechat/data-schemas';
 import type { HookCallback, BaseHookInput, PermissionDeniedHookInput } from '@librechat/agents';
-import type { AuditMetadata, RecordAuditEntryInput } from '@librechat/data-schemas';
 import type { Agents } from 'librechat-data-provider';
 import type { RecordAuditEntry } from '~/admin/audit';
 import { getSafeErrorMetadata } from '~/utils/errors';
@@ -231,4 +236,55 @@ export function auditApprovalResume(options: {
   } catch (err) {
     logger.error('[Tool audit] approval decisions not recorded', getSafeErrorMetadata(err));
   }
+}
+
+/**
+ * Builds the Responses API hook that records a saved approval decision. The decision belongs
+ * to the response's owner; their profile and config are read once per decision, off the
+ * request path, and any failure is logged without affecting the response.
+ */
+export function createResponseDecisionAudit(options: {
+  record?: RecordAuditEntry;
+  findUser: (userId: string) => Promise<IUser | null>;
+  getConfig: (user: IUser) => Promise<AppConfig>;
+}):
+  | ((input: {
+      record: { userId: string; tenantId?: string; conversationId?: string; agentId?: string };
+      action: { payload?: Agents.ToolApprovalInterruptPayload | { type: string } };
+      decision: { decisions?: unknown };
+    }) => void)
+  | undefined {
+  const { record, findUser, getConfig } = options;
+  if (!record) {
+    return undefined;
+  }
+  return ({ record: response, action, decision }) => {
+    if (action.payload?.type !== 'tool_approval') {
+      return;
+    }
+    void (async () => {
+      const user = await findUser(response.userId);
+      if (!user) {
+        return;
+      }
+      const appConfig = await getConfig(user);
+      auditApprovalResume({
+        record,
+        config: appConfig?.config,
+        user: {
+          id: String(user._id ?? response.userId),
+          name: user.name,
+          username: user.username,
+          email: user.email,
+          tenantId: response.tenantId ?? user.tenantId,
+        },
+        payload: action.payload,
+        decisions: decision.decisions,
+        conversationId: response.conversationId,
+        agentId: response.agentId,
+      });
+    })().catch((err) =>
+      logger.error('[Tool audit] response decision not recorded', getSafeErrorMetadata(err)),
+    );
+  };
 }

@@ -24,6 +24,7 @@ services:
       IMPCHAT_AGENT_ID: ${TEAMS_AGENT_ID:?Set TEAMS_AGENT_ID in .env}
       TEAMS_ALLOWED_USERS: ${TEAMS_ALLOWED_USERS:-}
       TEAMS_HISTORY: ${TEAMS_HISTORY:-20}
+      TEAMS_TIMEOUT: ${TEAMS_TIMEOUT:-120}
       TEAMS_SERVICE_HOSTS: ${TEAMS_SERVICE_HOSTS:-smba.trafficmanager.net}
     # Your HTTPS reverse proxy forwards https://<domain>/api/teams/messages to this port.
     ports:

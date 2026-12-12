@@ -41,6 +41,7 @@ export function readConfig(env) {
     return { ok: false, error: { code: 'bad_url', message: 'IMPCHAT_URL must be http(s)' } };
   }
   const historyLimit = Number.parseInt(env.TEAMS_HISTORY ?? '20', 10);
+  const timeout = Number.parseInt(env.TEAMS_TIMEOUT ?? '120', 10);
   return {
     ok: true,
     value: {
@@ -54,7 +55,7 @@ export function readConfig(env) {
       hosts: list(env.TEAMS_SERVICE_HOSTS || 'smba.trafficmanager.net'),
       historyLimit:
         Number.isFinite(historyLimit) && historyLimit > 0 ? Math.min(historyLimit, 100) : 20,
-      timeout: 120_000,
+      timeout: (Number.isFinite(timeout) && timeout > 0 ? Math.min(timeout, 900) : 120) * 1000,
     },
   };
 }
@@ -222,6 +223,7 @@ const TEXT = {
   personal: 'Ich antworte nur im persönlichen Chat. Schreib mir bitte direkt.',
   busy: 'Einen Moment, ich arbeite noch an deiner letzten Nachricht.',
   reset: 'Verlauf gelöscht. Wir fangen neu an.',
+  resetBusy: 'Verlauf gelöscht. Die Antwort, an der ich gerade arbeite, verwerfe ich.',
   tooLong: `Die Nachricht ist zu lang (höchstens ${MAX_INPUT} Zeichen).`,
   failed: 'Das hat leider nicht geklappt. Bitte versuch es später noch einmal.',
   empty: 'Ich habe darauf keine Antwort erhalten.',
@@ -237,6 +239,8 @@ export function createBridge({ config, fetch, now = Date.now, log = console }) {
   const getToken = createTokenSource({ config, fetch, now });
   const history = createHistory({ limit: config.historyLimit });
   const busy = new Set();
+  /** Bumped by every reset, so a run started before it can neither answer nor refill history. */
+  const generations = new Map();
   const tasks = new Set();
 
   async function send(activity, payload) {
@@ -283,22 +287,29 @@ export function createBridge({ config, fetch, now = Date.now, log = console }) {
     const id = `${activity.conversation.id}|${user}`;
     if (/^\/?(neu|new|reset)$/i.test(text)) {
       history.clear(id);
-      return reply(activity, TEXT.reset);
+      if (!busy.has(id)) return reply(activity, TEXT.reset);
+      generations.set(id, (generations.get(id) ?? 0) + 1);
+      return reply(activity, TEXT.resetBusy);
     }
     if (busy.has(id)) return reply(activity, TEXT.busy);
     busy.add(id);
+    const generation = generations.get(id) ?? 0;
+    const stale = () => (generations.get(id) ?? 0) !== generation;
     try {
       await send(activity, { type: 'typing' }).catch(() => {});
       const question = { role: 'user', content: text };
       const answer = await ask([...history.get(id), question]);
+      if (stale()) return;
       if (!answer) return reply(activity, TEXT.empty);
       history.push(id, question, { role: 'assistant', content: answer });
       return reply(activity, answer);
     } catch (error) {
       log.error(`[teams] run failed: ${error?.message ?? 'unknown'}`);
+      if (stale()) return;
       return reply(activity, TEXT.failed);
     } finally {
       busy.delete(id);
+      generations.delete(id);
     }
   }
 

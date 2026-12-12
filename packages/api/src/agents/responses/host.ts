@@ -19,6 +19,7 @@ import type { AgentTriggerService } from '../triggers/service';
 import type { BackgroundResponseResult } from './background';
 import type { GetAppConfigOptions } from '~/app/service';
 import type { BackgroundResponseQueue } from './queue';
+import type { RecordAuditEntry } from '~/admin/audit';
 import type { ServerRequest } from '~/types/http';
 import type { BoundAddress } from '~/app/origin';
 import {
@@ -35,6 +36,7 @@ import { storedToolContinuationReference } from './continuation';
 import { createBackgroundResponseService } from './background';
 import { createBackgroundResponseHttpHandlers } from './http';
 import { createResponseDecisionSubmission } from './decision';
+import { createResponseDecisionAudit } from '~/agents/audit';
 import { resolveResponseContinuation } from './persistence';
 import { unsupportedResponsesOutput } from './admission';
 import { cleanupResponseCheckpoint } from './checkpoint';
@@ -69,6 +71,8 @@ export interface BackgroundResponsesHostDependencies
   onError: (error: unknown) => void;
   fetch?: BackgroundResponseTransportDependencies['fetch'];
   decisions?: Pick<ResponseDecisionDependencies, 'validate' | 'enqueue'>;
+  /** Records approval decisions in the audit log when `audit.toolCalls` is on. */
+  recordAuditEntry?: RecordAuditEntry;
   /** Install together: owner validation, durable dispatch, and same-checkpoint worker admission. */
   interactive?: {
     validate: ResponseDecisionDependencies['validate'];
@@ -169,10 +173,15 @@ export function createBackgroundResponsesHost(
         resume: createResponseResumeTransport({ ...transportDependencies, jobs: deps.jobs }),
       })
     : undefined;
+  const onDecided = createResponseDecisionAudit({
+    record: deps.recordAuditEntry,
+    findUser: deps.findUser,
+    getConfig: deps.getConfig,
+  });
   const decisions =
     deps.interactive && resumeQueue
-      ? { validate: deps.interactive.validate, enqueue: resumeQueue.enqueue }
-      : deps.decisions;
+      ? { validate: deps.interactive.validate, enqueue: resumeQueue.enqueue, onDecided }
+      : deps.decisions && { ...deps.decisions, onDecided };
 
   const outbox = createResponseDispatchOutbox({
     isReady: isAdmissionReady,
