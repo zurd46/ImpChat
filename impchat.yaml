@@ -194,6 +194,8 @@ endpoints:
       titleConvo: true
       titleModel: 'current_model'
       modelDisplayLabel: 'Ollama'
+      # Runs on your own hardware: no charge against anyone's budget.
+      freeOfCharge: true
 
     # Local models via LM Studio (OpenAI-compatible server on the host).
     - name: 'LM Studio'
@@ -205,6 +207,8 @@ endpoints:
       titleConvo: true
       titleModel: 'current_model'
       modelDisplayLabel: 'LM Studio'
+      # Runs on your own hardware: no charge against anyone's budget.
+      freeOfCharge: true
 
     # Hundreds of cloud models behind one key.
     - name: 'OpenRouter'
@@ -237,6 +241,26 @@ endpoints:
     - 'ollama:11434'
 
 # Web search: self-hosted SearXNG (no API key, no tracking) + Keenable scraper (keyless).
+# Spending limit per person for cloud models (OpenAI, Anthropic, Google, OpenRouter, Mistral).
+# 1'000'000 credits = 1 USD at the providers' list prices. Every person gets USD 20 per calendar
+# month; unused credit does not carry over. Local models (Ollama, LM Studio) cost nothing.
+# Different limits per role, group or person: docs/impchat/budgets.md.
+balance:
+  enabled: true
+  startBalance: 20000000
+  autoRefillEnabled: true
+  refillMode: reset
+  refillAmount: 20000000
+  refillIntervalValue: 1
+  refillIntervalUnit: months
+  refillAnchor: '2026-01-01T00:00:00Z'
+  display: currency
+
+# Every model call is recorded with its token count and cost (needed for the budget above and
+# for the usage overview).
+transactions:
+  enabled: true
+
 webSearch:
   searchProvider: searxng
   searxngInstanceUrl: '${SEARXNG_INSTANCE_URL}'
